@@ -1,12 +1,11 @@
 :host {
-  --texto-suave: color-mix(in srgb, var(--preto-absoluto) 70%, var(--branco));
-  --borda: color-mix(in srgb, var(--cinza-urbano) 55%, var(--branco));
-
-  --despesa: #b0382e;
-
   display: block;
   flex: 1 0 auto;
-  background: var(--cinza-urbano);
+  background: linear-gradient(
+    160deg,
+    var(--fundo) 0%,
+    color-mix(in srgb, var(--verde-principal) 22%, var(--fundo)) 100%
+  );
   color: var(--preto-absoluto);
 }
 
@@ -34,6 +33,7 @@
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.03em;
+    color: var(--verde-escuro);
 
     .icone {
       flex: none;
@@ -55,11 +55,41 @@
   }
 }
 
+.destaques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--verde-principal) 16%, var(--superficie));
+    color: var(--verde-escuro);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+.cta {
+  --mat-button-filled-container-color: var(--dourado);
+  --mat-button-filled-label-text-color: var(--preto-absoluto);
+  --mat-button-filled-container-height: 48px;
+
+  margin-top: 28px;
+  padding: 0 28px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .exemplo {
-  padding: 24px;
-  background: var(--branco);
+  padding: 28px;
+  background: var(--superficie);
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--preto-absoluto) 14%, transparent);
   font-variant-numeric: tabular-nums;
 
   h2 {
@@ -118,7 +148,7 @@
   gap: 8px;
   margin: 20px 0 0;
   padding-top: 20px;
-  border-top: 2px solid var(--preto-absoluto);
+  border-top: 1px solid var(--borda);
 
   > div {
     display: flex;
@@ -136,25 +166,36 @@
     font-weight: 700;
   }
 
-  .saldo {
-    margin-top: 8px;
-
-    dt {
-      font-weight: 600;
-      color: var(--preto-absoluto);
-    }
-
-    dd {
-      font-size: 1.75rem;
-      letter-spacing: -0.02em;
-    }
-  }
-
   .receita {
     color: var(--verde-principal);
   }
 
   .despesa {
     color: var(--despesa);
+  }
+
+  .saldo {
+    margin-top: 12px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--verde-escuro);
+
+    dt {
+      font-weight: 600;
+      color: var(--superficie);
+    }
+
+    dd {
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .receita {
+      color: var(--dourado-claro);
+    }
+
+    .despesa {
+      color: #F2A58F;
+    }
   }
 }

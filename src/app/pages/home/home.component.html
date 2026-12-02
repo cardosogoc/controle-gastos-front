@@ -3,9 +3,9 @@
     <h1>
       <svg class="icone" viewBox="0 0 32 32" aria-hidden="true">
         <rect width="32" height="32" rx="8" fill="currentColor" />
-        <rect x="7" y="16" width="4" height="9" rx="1" fill="#ffffff" />
-        <rect x="14" y="10" width="4" height="15" rx="1" fill="#ffffff" />
-        <rect x="21" y="6" width="4" height="19" rx="1" fill="#ffffff" />
+        <rect x="7" y="16" width="4" height="9" rx="1" fill="#F2ECDC" />
+        <rect x="14" y="10" width="4" height="15" rx="1" fill="#F2ECDC" />
+        <rect x="21" y="6" width="4" height="19" rx="1" fill="#F2ECDC" />
       </svg>
       <span>Controle de Gastos</span>
     </h1>
@@ -14,10 +14,18 @@
       Organize suas receitas e despesas, classifique em categorias e acompanhe o resumo mensal
       do seu dinheiro.
     </p>
+
+    <ul class="destaques">
+      <li>Receitas e despesas</li>
+      <li>Categorias</li>
+      <li>Resumo mensal</li>
+    </ul>
+
+    <a mat-flat-button routerLink="/login" class="cta">Começar agora</a>
   </section>
 
-  <section class="exemplo">
-    <h2>Veja como fica o seu controle</h2>
+  <section class="exemplo" aria-labelledby="titulo-exemplo">
+    <h2 id="titulo-exemplo">Veja como fica o seu controle</h2>
 
     <ul class="lancamentos">
       @for (l of lancamentos; track l.descricao) {
@@ -27,7 +35,11 @@
             <span>{{ l.categoria }} · {{ l.data | date: 'dd/MM/yyyy' }}</span>
           </div>
 
-          <span class="valor" [ngClass]="l.tipo === 'RECEITA' ? 'receita' : 'despesa'">
+          <span
+            class="valor"
+            [class.receita]="l.tipo === 'RECEITA'"
+            [class.despesa]="l.tipo === 'DESPESA'"
+          >
             {{ l.tipo === 'RECEITA' ? '+' : '-' }} {{ l.valor | currency: 'BRL' }}
           </span>
         </li>
@@ -45,7 +57,9 @@
       </div>
       <div class="saldo">
         <dt>Saldo do mês</dt>
-        <dd [ngClass]="saldo >= 0 ? 'receita' : 'despesa'">{{ saldo | currency: 'BRL' }}</dd>
+        <dd [class.receita]="saldo >= 0" [class.despesa]="saldo < 0">
+          {{ saldo | currency: 'BRL' }}
+        </dd>
       </div>
     </dl>
   </section>
