@@ -1,5 +1,4 @@
 <mat-toolbar class="app-top-menu-toolbar">
-
   <button mat-button class="logo-button" routerLink="/home">
     <span class="logo">
       <mat-icon>account_balance_wallet</mat-icon>
@@ -9,22 +8,21 @@
 
   <span class="spacer"></span>
 
-  @if (!estaLogado) {
-    <button mat-button routerLink="/login">
+  @if (!estaLogado()) {
+    <button mat-flat-button class="entrar" routerLink="/login" [disabled]="naTelaDeLogin()">
       <mat-icon>login</mat-icon>
-      Login
+      Entrar
     </button>
-
-    <button mat-flat-button routerLink="/register">
-      <mat-icon>person_add</mat-icon>
-      Criar Usuário
-    </button>
-  }
-
-  @if (estaLogado) {
+  } @else {
     <button mat-button [matMenuTriggerFor]="menu" class="user-button">
-      <span>Olá, Fulano!</span>
-      <mat-icon>person</mat-icon>
+      <span class="usuario">
+        @if (perfil()?.foto; as foto) {
+          <img class="avatar" [src]="foto" alt="" referrerpolicy="no-referrer" />
+        } @else {
+          <mat-icon>person</mat-icon>
+        }
+        <span>Olá, {{ perfil()?.nome ?? 'usuário' }}!</span>
+      </span>
     </button>
 
     <mat-menu #menu="matMenu">
@@ -33,11 +31,10 @@
         Perfil
       </button>
 
-      <button mat-menu-item>
+      <button mat-menu-item (click)="sair()">
         <mat-icon>logout</mat-icon>
         Sair
       </button>
     </mat-menu>
   }
-
 </mat-toolbar>

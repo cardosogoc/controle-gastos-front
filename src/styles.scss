@@ -1,22 +1,39 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$green-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
 :root {
+  /* Paleta */
+  --fundo: #E4DCC8;
+  --superficie: #F2ECDC;
   --verde-principal: #546B51;
-  --cinza-urbano: #B2B2AA;
+  --verde-escuro: #2F4A3A;
+  --dourado: #B8893B;
+  --dourado-claro: #E3C27A;
+  --despesa: #A4432F;
   --preto-absoluto: #28292B;
-  --branco: #FFFFFF;
+
+  --texto-suave: color-mix(in srgb, var(--preto-absoluto) 68%, var(--superficie));
+  --borda: color-mix(in srgb, var(--preto-absoluto) 14%, var(--superficie));
+
+  /* Troca o azul padrão do Angular Material pelo verde */
+  --mat-sys-primary: var(--verde-principal);
+  --mat-sys-on-primary: var(--superficie);
 }
 
+html,
 body {
-  margin: 0;
-  background-color: var(--branco);
-  color: var(--preto-absoluto);
-  font-family: Roboto, sans-serif;
-}
-
-.mat-mdc-menu-panel {
-  overflow-x: hidden !important;
-}
-
-html, body {
   height: 100%;
   margin: 0;
 }
@@ -24,6 +41,9 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
+  background-color: var(--fundo);
+  color: var(--preto-absoluto);
+  font-family: Roboto, sans-serif;
 }
 
 app-root {
@@ -31,4 +51,9 @@ app-root {
   flex-direction: column;
   flex: 1;
   min-height: 100%;
+}
+
+.mat-mdc-menu-panel {
+  --mat-menu-container-color: var(--superficie);
+  overflow-x: hidden !important;
 }

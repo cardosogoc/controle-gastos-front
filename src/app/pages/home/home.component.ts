@@ -1,7 +1,6 @@
-import { BidiModule } from '@angular/cdk/bidi';
-import { CurrencyPipe, DatePipe, NgClass } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { MatAnchor, MatButtonModule } from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 
 interface LancamentoExemplo {
@@ -13,7 +12,7 @@ interface LancamentoExemplo {
 }
 
 @Component({
-  imports: [MatButtonModule, CurrencyPipe, DatePipe, NgClass, BidiModule, ],
+  imports: [MatButtonModule, RouterLink, CurrencyPipe, DatePipe],
   selector: 'app-home',
   styleUrl: './home.component.scss',
   templateUrl: './home.component.html',
