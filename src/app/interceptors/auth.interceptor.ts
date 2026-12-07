@@ -8,8 +8,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const token = authService.getToken();
-  const isAuthRequest = req.url.includes('/login');
+  const rawToken = authService.getToken();
+  const token = rawToken?.replace(/^Bearer\s+/i, '').trim();
+  const isAuthRequest = req.url.includes('/usuario/login');
 
   const authReq =
     token && !isAuthRequest
@@ -27,6 +28,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         router.navigate(['/login']);
       }
       return throwError(() => error);
-    })
+    }),
   );
 };

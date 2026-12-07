@@ -1,0 +1,221 @@
+<div class="painel-container">
+  <!-- Cabeçalho + Seletor de Período -->
+  <header class="topo-painel">
+    <div>
+      <h1>Painel Financeiro</h1>
+      <p>Gerencie suas movimentações e acompanhe o balanço mensal</p>
+    </div>
+
+    <div class="filtros-periodo">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Mês</mat-label>
+        <mat-select [ngModel]="mesSelecionado()" (ngModelChange)="mesSelecionado.set($event); atualizarDadosMensais()">
+          @for (m of meses; track m.valor) {
+            <mat-option [value]="m.valor">{{ m.nome }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Ano</mat-label>
+        <mat-select [ngModel]="anoSelecionado()" (ngModelChange)="anoSelecionado.set($event); atualizarDadosMensais()">
+          @for (a of anos; track a) {
+            <mat-option [value]="a">{{ a }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </header>
+
+  <!-- Cards de Resumo Mensal -->
+  <section class="cards-resumo" aria-label="Resumo do mês">
+    <article class="card-indicador">
+      <div class="card-header">
+        <span>Receitas</span>
+        <mat-icon class="receita">trending_up</mat-icon>
+      </div>
+      <strong class="valor receita">{{ resumo().totalReceitas | currency: 'BRL' }}</strong>
+    </article>
+
+    <article class="card-indicador">
+      <div class="card-header">
+        <span>Despesas</span>
+        <mat-icon class="despesa">trending_down</mat-icon>
+      </div>
+      <strong class="valor despesa">{{ resumo().totalDespesas | currency: 'BRL' }}</strong>
+    </article>
+
+    <article class="card-indicador saldo">
+      <div class="card-header">
+        <span>Saldo do mês</span>
+        <mat-icon>account_balance_wallet</mat-icon>
+      </div>
+      <strong
+        class="valor"
+        [class.positivo]="resumo().saldo >= 0"
+        [class.negativo]="resumo().saldo < 0"
+      >
+        {{ resumo().saldo | currency: 'BRL' }}
+      </strong>
+    </article>
+  </section>
+
+  <!-- Grid Principal: Lançamentos (esquerda) e Categorias (direita) -->
+  <div class="grid-conteudo">
+    <!-- Coluna Lançamentos -->
+    <section class="bloco">
+      <div class="bloco-titulo">
+        <h2>{{ editandoLancamentoId() ? 'Editar lançamento' : 'Novo lançamento' }}</h2>
+      </div>
+
+      <form class="form-lancamento" (ngSubmit)="salvarLancamento()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Descrição</mat-label>
+          <input matInput name="descricao" [(ngModel)]="lancDescricao" maxlength="255" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Valor (R$)</mat-label>
+          <input matInput type="number" step="0.01" min="0.01" name="valor" [(ngModel)]="lancValor" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Data</mat-label>
+          <input matInput type="date" name="data" [(ngModel)]="lancData" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Categoria</mat-label>
+          <mat-select name="categoriaId" [(ngModel)]="lancCategoriaId" required>
+            @for (cat of categorias(); track cat.id) {
+              <mat-option [value]="cat.id">
+                {{ cat.nome }} ({{ cat.tipoEnum === 'RECEITA' ? 'Receita' : 'Despesa' }})
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <div class="acoes-form">
+          <button mat-flat-button type="submit" class="btn-dourado" [disabled]="categorias().length === 0">
+            <mat-icon>{{ editandoLancamentoId() ? 'save' : 'add' }}</mat-icon>
+            {{ editandoLancamentoId() ? 'Salvar' : 'Adicionar' }}
+          </button>
+
+          @if (editandoLancamentoId()) {
+            <button mat-stroked-button type="button" (click)="limparFormLancamento()">
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+
+      @if (categorias().length === 0) {
+        <p class="aviso-vazio">Crie ao menos uma categoria ao lado antes de registrar lançamentos.</p>
+      }
+
+      <hr class="divisor" />
+
+      <h3>Movimentações do período ({{ lancamentos().length }})</h3>
+
+      @if (lancamentos().length === 0) {
+        <p class="aviso-vazio">Nenhum lançamento encontrado para este mês.</p>
+      } @else {
+        <ul class="lista-itens">
+          @for (item of lancamentos(); track item.id) {
+            @let tipo = getTipoLancamento(item.categoriaId);
+            <li class="item-linha">
+              <div class="item-info">
+                <strong>{{ item.descricao }}</strong>
+                <span>{{ item.categoriaNome }} · {{ item.data | date: 'dd/MM/yyyy' }}</span>
+              </div>
+
+              <div class="item-direita">
+                <span
+                  class="item-valor"
+                  [class.receita]="tipo === 'RECEITA'"
+                  [class.despesa]="tipo === 'DESPESA'"
+                >
+                  {{ tipo === 'RECEITA' ? '+' : '-' }} {{ item.valor | currency: 'BRL' }}
+                </span>
+
+                <button mat-icon-button type="button" aria-label="Editar lançamento" (click)="iniciarEdicaoLancamento(item)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button type="button" aria-label="Excluir lançamento" (click)="excluirLancamento(item.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- Coluna Categorias -->
+    <aside class="bloco">
+      <div class="bloco-titulo">
+        <h2>{{ editandoCategoriaId() ? 'Editar categoria' : 'Categorias' }}</h2>
+      </div>
+
+      <form class="form-categoria" (ngSubmit)="salvarCategoria()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Nome da categoria</mat-label>
+          <input matInput name="catNome" [(ngModel)]="catNome" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Tipo</mat-label>
+          <mat-select name="catTipo" [(ngModel)]="catTipo">
+            <mat-option value="DESPESA">Despesa</mat-option>
+            <mat-option value="RECEITA">Receita</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="acoes-form">
+          <button mat-flat-button type="submit" class="btn-dourado">
+            <mat-icon>{{ editandoCategoriaId() ? 'save' : 'add' }}</mat-icon>
+            {{ editandoCategoriaId() ? 'Salvar' : 'Criar categoria' }}
+          </button>
+
+          @if (editandoCategoriaId()) {
+            <button mat-stroked-button type="button" (click)="limparFormCategoria()">
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+
+      <hr class="divisor" />
+
+      @if (categorias().length === 0) {
+        <p class="aviso-vazio">Nenhuma categoria cadastrada.</p>
+      } @else {
+        <ul class="lista-itens">
+          @for (cat of categorias(); track cat.id) {
+            <li class="item-linha">
+              <div class="item-info">
+                <strong>{{ cat.nome }}</strong>
+                <span
+                  class="badge-tipo"
+                  [class.receita]="cat.tipoEnum === 'RECEITA'"
+                  [class.despesa]="cat.tipoEnum === 'DESPESA'"
+                >
+                  {{ cat.tipoEnum === 'RECEITA' ? 'Receita' : 'Despesa' }}
+                </span>
+              </div>
+
+              <div class="item-direita">
+                <button mat-icon-button type="button" aria-label="Editar categoria" (click)="iniciarEdicaoCategoria(cat)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button type="button" aria-label="Excluir categoria" (click)="excluirCategoria(cat.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+  </div>
+</div>

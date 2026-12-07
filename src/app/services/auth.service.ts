@@ -22,11 +22,12 @@ export class AuthService {
   loginComGoogle(idToken: string): Observable<string> {
     const body: LoginRequest = { idToken };
     return this.http.post('/usuario/login', body, { responseType: 'text' }).pipe(
-      tap((token) => {
+      tap((resposta) => {
+        const tokenLimpo = resposta.replace(/^Bearer\s+/i, '').replace(/^"|"$/g, '').trim();
         const perfil = this.extrairPerfil(idToken);
-        localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(TOKEN_KEY, tokenLimpo);
         localStorage.setItem(PERFIL_KEY, JSON.stringify(perfil));
-        this.token.set(token);
+        this.token.set(tokenLimpo);
         this._perfil.set(perfil);
       }),
     );
