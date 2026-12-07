@@ -1,63 +1,169 @@
 <div class="painel-container">
-  <!-- Cabeçalho + Seletor de Período -->
+  <!-- Cabeçalho limpo -->
   <header class="topo-painel">
     <div>
       <h1>Painel Financeiro</h1>
-      <p>Gerencie suas movimentações e acompanhe o balanço mensal</p>
-    </div>
-
-    <div class="filtros-periodo">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Mês</mat-label>
-        <mat-select [ngModel]="mesSelecionado()" (ngModelChange)="mesSelecionado.set($event); atualizarDadosMensais()">
-          @for (m of meses; track m.valor) {
-            <mat-option [value]="m.valor">{{ m.nome }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Ano</mat-label>
-        <mat-select [ngModel]="anoSelecionado()" (ngModelChange)="anoSelecionado.set($event); atualizarDadosMensais()">
-          @for (a of anos; track a) {
-            <mat-option [value]="a">{{ a }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <p>
+        Resumo de {{ totalMesesSelecionados() }}
+        {{ totalMesesSelecionados() === 1 ? 'mês' : 'meses' }} (máx. 24 meses)
+      </p>
     </div>
   </header>
 
-  <!-- Cards de Resumo Mensal -->
-  <section class="cards-resumo" aria-label="Resumo do mês">
+  <!-- Cards de Resumo do Período -->
+  <section class="cards-resumo" aria-label="Resumo financeiro do período">
     <article class="card-indicador">
       <div class="card-header">
-        <span>Receitas</span>
+        <span>Receitas no período</span>
         <mat-icon class="receita">trending_up</mat-icon>
       </div>
-      <strong class="valor receita">{{ resumo().totalReceitas | currency: 'BRL' }}</strong>
+      <strong class="valor receita">{{ resumoPeriodo().totalReceitas | currency: 'BRL' }}</strong>
     </article>
 
     <article class="card-indicador">
       <div class="card-header">
-        <span>Despesas</span>
+        <span>Despesas no período</span>
         <mat-icon class="despesa">trending_down</mat-icon>
       </div>
-      <strong class="valor despesa">{{ resumo().totalDespesas | currency: 'BRL' }}</strong>
+      <strong class="valor despesa">{{ resumoPeriodo().totalDespesas | currency: 'BRL' }}</strong>
     </article>
 
     <article class="card-indicador saldo">
       <div class="card-header">
-        <span>Saldo do mês</span>
+        <span>Saldo do período</span>
         <mat-icon>account_balance_wallet</mat-icon>
       </div>
       <strong
         class="valor"
-        [class.positivo]="resumo().saldo >= 0"
-        [class.negativo]="resumo().saldo < 0"
+        [class.positivo]="resumoPeriodo().saldo >= 0"
+        [class.negativo]="resumoPeriodo().saldo < 0"
       >
-        {{ resumo().saldo | currency: 'BRL' }}
+        {{ resumoPeriodo().saldo | currency: 'BRL' }}
       </strong>
     </article>
+  </section>
+
+  <!-- Gráfico Interativo + Seletor de Período (De / Até) logo abaixo -->
+  <section class="bloco bloco-grafico" aria-label="Gráfico comparativo mensal">
+    <div class="topo-grafico">
+      <div>
+        <h2>Evolução no período</h2>
+        <p class="subtitulo-grafico">Clique nos botões ao lado para incluir ou remover séries do gráfico</p>
+      </div>
+
+      <div class="controles-legenda">
+        <button
+          type="button"
+          class="chip-serie receita"
+          [class.ativo]="mostrarReceitasNoGrafico()"
+          (click)="alternarSerieGrafico('RECEITA')"
+        >
+          <span class="bolinha"></span>
+          Receitas
+          <mat-icon>{{ mostrarReceitasNoGrafico() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+
+        <button
+          type="button"
+          class="chip-serie despesa"
+          [class.ativo]="mostrarDespesasNoGrafico()"
+          (click)="alternarSerieGrafico('DESPESA')"
+        >
+          <span class="bolinha"></span>
+          Despesas
+          <mat-icon>{{ mostrarDespesasNoGrafico() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="area-grafico-scroll">
+      <div class="area-barras" [style.--colunas]="dadosGrafico().length">
+        @for (ponto of dadosGrafico(); track ponto.chave) {
+          <div class="coluna-mes">
+            <div class="par-barras">
+              @if (mostrarReceitasNoGrafico()) {
+                <div
+                  class="barra receita"
+                  [style.height.%]="calcularAlturaBarra(ponto.receitas)"
+                  [title]="ponto.rotulo + ' · Receitas: ' + (ponto.receitas | currency: 'BRL')"
+                >
+                  @if (ponto.receitas > 0 && dadosGrafico().length <= 12) {
+                    <span class="tooltip-valor">{{ ponto.receitas | currency: 'BRL' }}</span>
+                  }
+                </div>
+              }
+
+              @if (mostrarDespesasNoGrafico()) {
+                <div
+                  class="barra despesa"
+                  [style.height.%]="calcularAlturaBarra(ponto.despesas)"
+                  [title]="ponto.rotulo + ' · Despesas: ' + (ponto.despesas | currency: 'BRL')"
+                >
+                  @if (ponto.despesas > 0 && dadosGrafico().length <= 12) {
+                    <span class="tooltip-valor">{{ ponto.despesas | currency: 'BRL' }}</span>
+                  }
+                </div>
+              }
+            </div>
+            <span class="rotulo-mes">{{ ponto.rotulo }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Barra de Período (De -> Até) logo abaixo do gráfico -->
+    <div class="rodape-periodo-grafico">
+      <div class="atalhos-periodo">
+        <button mat-stroked-button type="button" (click)="aplicarAtalhoPeriodo(1)">Mês atual</button>
+        <button mat-stroked-button type="button" (click)="aplicarAtalhoPeriodo(6)">6 meses</button>
+        <button mat-stroked-button type="button" (click)="aplicarAtalhoPeriodo(12)">12 meses</button>
+        <button mat-stroked-button type="button" (click)="aplicarAtalhoPeriodo(24)">24 meses</button>
+      </div>
+
+      <div class="filtros-periodo">
+        <div class="grupo-data">
+          <span class="label-grupo">De</span>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Mês</mat-label>
+            <mat-select [ngModel]="mesInicio()" (ngModelChange)="mesInicio.set($event); aoAlterarPeriodo('INICIO')">
+              @for (m of meses; track m.valor) {
+                <mat-option [value]="m.valor">{{ m.curto }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Ano</mat-label>
+            <mat-select [ngModel]="anoInicio()" (ngModelChange)="anoInicio.set($event); aoAlterarPeriodo('INICIO')">
+              @for (a of anos; track a) {
+                <mat-option [value]="a">{{ a }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="grupo-data">
+          <span class="label-grupo">Até</span>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Mês</mat-label>
+            <mat-select [ngModel]="mesFim()" (ngModelChange)="mesFim.set($event); aoAlterarPeriodo('FIM')">
+              @for (m of meses; track m.valor) {
+                <mat-option [value]="m.valor">{{ m.curto }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Ano</mat-label>
+            <mat-select [ngModel]="anoFim()" (ngModelChange)="anoFim.set($event); aoAlterarPeriodo('FIM')">
+              @for (a of anos; track a) {
+                <mat-option [value]="a">{{ a }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Grid Principal: Lançamentos (esquerda) e Categorias (direita) -->
@@ -69,24 +175,56 @@
       </div>
 
       <form class="form-lancamento" (ngSubmit)="salvarLancamento()">
+        <!-- 1º Campo: Data (desbloqueia os outros e carrega o mês correspondente) -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>1. Data (mês atual ou futuro)</mat-label>
+          <input
+            matInput
+            [matDatepicker]="picker"
+            name="data"
+            [ngModel]="lancData"
+            (ngModelChange)="aoSelecionarDataLancamento($event)"
+            placeholder="dd/mm/aaaa"
+            required
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <!-- 2º Campo: Descrição -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Descrição</mat-label>
-          <input matInput name="descricao" [(ngModel)]="lancDescricao" maxlength="255" required />
+          <input
+            matInput
+            name="descricao"
+            [(ngModel)]="lancDescricao"
+            [disabled]="!lancData"
+            maxlength="255"
+            required
+          />
         </mat-form-field>
 
+        <!-- 3º Campo: Valor -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Valor (R$)</mat-label>
-          <input matInput type="number" step="0.01" min="0.01" name="valor" [(ngModel)]="lancValor" required />
+          <mat-label>Valor</mat-label>
+          <span matTextPrefix>R$&nbsp;</span>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            name="valor"
+            placeholder="0,00"
+            [value]="lancValorFormatado"
+            [disabled]="!lancData"
+            (input)="aoDigitarValor($event)"
+            required
+          />
         </mat-form-field>
 
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Data</mat-label>
-          <input matInput type="date" name="data" [(ngModel)]="lancData" required />
-        </mat-form-field>
-
+        <!-- 4º Campo: Categoria -->
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Categoria</mat-label>
-          <mat-select name="categoriaId" [(ngModel)]="lancCategoriaId" required>
+          <mat-select name="categoriaId" [(ngModel)]="lancCategoriaId" [disabled]="!lancData" required>
             @for (cat of categorias(); track cat.id) {
               <mat-option [value]="cat.id">
                 {{ cat.nome }} ({{ cat.tipoEnum === 'RECEITA' ? 'Receita' : 'Despesa' }})
@@ -96,32 +234,75 @@
         </mat-form-field>
 
         <div class="acoes-form">
-          <button mat-flat-button type="submit" class="btn-dourado" [disabled]="categorias().length === 0">
+          <button
+            mat-flat-button
+            type="submit"
+            class="btn-dourado"
+            [disabled]="!lancData || categorias().length === 0"
+          >
             <mat-icon>{{ editandoLancamentoId() ? 'save' : 'add' }}</mat-icon>
             {{ editandoLancamentoId() ? 'Salvar' : 'Adicionar' }}
           </button>
 
-          @if (editandoLancamentoId()) {
+          @if (editandoLancamentoId() || lancData) {
             <button mat-stroked-button type="button" (click)="limparFormLancamento()">
-              Cancelar
+              {{ editandoLancamentoId() ? 'Cancelar' : 'Limpar' }}
             </button>
           }
         </div>
       </form>
 
-      @if (categorias().length === 0) {
+      @if (!lancData) {
+        <p class="aviso-vazio">Selecione primeiro a data (atual ou futura) para liberar os campos e carregar o mês.</p>
+      } @else if (categorias().length === 0) {
         <p class="aviso-vazio">Crie ao menos uma categoria ao lado antes de registrar lançamentos.</p>
       }
 
       <hr class="divisor" />
 
-      <h3>Movimentações do período ({{ lancamentos().length }})</h3>
+      <!-- Cabeçalho da Lista + Filtros por Tipo e Categoria -->
+      <div class="cabecalho-lista">
+        <h3>Movimentações no período ({{ lancamentosFiltrados().length }})</h3>
 
-      @if (lancamentos().length === 0) {
-        <p class="aviso-vazio">Nenhum lançamento encontrado para este mês.</p>
+        <div class="filtros-lista">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Tipo</mat-label>
+            <mat-select [ngModel]="filtroTipo()" (ngModelChange)="alterarFiltroTipo($event)">
+              <mat-option value="TODOS">Todos</mat-option>
+              <mat-option value="RECEITA">Receitas</mat-option>
+              <mat-option value="DESPESA">Despesas</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Categoria</mat-label>
+            <mat-select [ngModel]="filtroCategoriaId()" (ngModelChange)="filtroCategoriaId.set($event)">
+              <mat-option value="TODAS">Todas</mat-option>
+              @for (cat of categoriasParaFiltro(); track cat.id) {
+                <mat-option [value]="cat.id">{{ cat.nome }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          @if (filtroTipo() !== 'TODOS' || filtroCategoriaId() !== 'TODAS') {
+            <button mat-icon-button type="button" aria-label="Limpar filtros" (click)="limparFiltrosLista()">
+              <mat-icon>filter_alt_off</mat-icon>
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (lancamentosFiltrados().length === 0) {
+        <p class="aviso-vazio">
+          {{
+            lancamentosDoPeriodo().length === 0
+              ? 'Nenhum lançamento encontrado neste período.'
+              : 'Nenhum lançamento corresponde aos filtros selecionados.'
+          }}
+        </p>
       } @else {
         <ul class="lista-itens">
-          @for (item of lancamentos(); track item.id) {
+          @for (item of lancamentosFiltrados(); track item.id) {
             @let tipo = getTipoLancamento(item.categoriaId);
             <li class="item-linha">
               <div class="item-info">
@@ -148,6 +329,38 @@
             </li>
           }
         </ul>
+
+        <!-- Soma consolidada dos itens filtrados logo abaixo da lista -->
+        <div class="rodape-soma-filtrada">
+          <span>
+            {{
+              resumoFiltrado().temFiltroAtivo
+                ? 'Soma dos lançamentos filtrados (' + lancamentosFiltrados().length + ')'
+                : 'Saldo dos lançamentos exibidos (' + lancamentosFiltrados().length + ')'
+            }}
+          </span>
+
+          @if (filtroTipo() === 'RECEITA') {
+            <strong class="receita">+ {{ resumoFiltrado().receitas | currency: 'BRL' }}</strong>
+          } @else if (filtroTipo() === 'DESPESA') {
+            <strong class="despesa">- {{ resumoFiltrado().despesas | currency: 'BRL' }}</strong>
+          } @else if (filtroCategoriaId() !== 'TODAS') {
+            <strong
+              [class.receita]="resumoFiltrado().receitas > 0"
+              [class.despesa]="resumoFiltrado().despesas > 0"
+            >
+              {{ resumoFiltrado().receitas > 0 ? '+' : '-' }}
+              {{ resumoFiltrado().totalAbsoluto | currency: 'BRL' }}
+            </strong>
+          } @else {
+            <strong
+              [class.receita]="resumoFiltrado().saldo >= 0"
+              [class.despesa]="resumoFiltrado().saldo < 0"
+            >
+              {{ resumoFiltrado().saldo | currency: 'BRL' }}
+            </strong>
+          }
+        </div>
       }
     </section>
 
