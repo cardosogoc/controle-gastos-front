@@ -1,7 +1,8 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 interface LancamentoExemplo {
   descricao: string;
@@ -19,6 +20,10 @@ interface LancamentoExemplo {
 })
 export class HomeComponent {
   imgHero = '/assets/mainmenu.jpg';
+  // Dentro de HomeComponent
+  private readonly authService = inject(AuthService);
+  protected readonly estaLogado = this.authService.estaLogado;
+  protected readonly perfil = this.authService.perfil;
 
   lancamentos: LancamentoExemplo[] = [
     { descricao: 'Salário', categoria: 'Salário', tipo: 'RECEITA', valor: 3500, data: new Date(2026, 10, 5) },
@@ -45,4 +50,6 @@ export class HomeComponent {
       .filter((l) => l.tipo === tipo)
       .reduce((total, l) => total + l.valor, 0);
   }
+
+  
 }

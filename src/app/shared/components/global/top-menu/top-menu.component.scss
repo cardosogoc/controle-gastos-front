@@ -1,9 +1,15 @@
 .app-top-menu-toolbar {
-  /* Cores dos botões do Material dentro da barra */
+  /* Cores dos botões do Material dentro da barra (Angular Material 18/19+) */
+  --mat-text-button-label-text-color: var(--branco, #ffffff);
+  --mat-text-button-hover-state-layer-opacity: 0;
   --mat-button-text-label-text-color: var(--branco, #ffffff);
   --mat-button-text-hover-state-layer-opacity: 0;
+
+  --mat-filled-button-container-color: var(--dourado);
+  --mat-filled-button-label-text-color: var(--preto-absoluto);
   --mat-button-filled-container-color: var(--dourado);
   --mat-button-filled-label-text-color: var(--preto-absoluto);
+
   --mat-button-filled-disabled-container-color: color-mix(
     in srgb,
     var(--dourado) 35%,
@@ -28,14 +34,17 @@
     flex: 1 1 auto;
   }
 
-  button {
+  button:not(.entrar) {
     margin-left: 8px;
     border-radius: 8px;
+    color: var(--branco, #ffffff);
     transition:
       color 0.2s ease,
       background-color 0.2s ease;
 
     &:hover {
+      color: var(--dourado);
+      --mat-text-button-label-text-color: var(--dourado);
       --mat-button-text-label-text-color: var(--dourado);
     }
   }
@@ -63,7 +72,10 @@
   }
 
   .entrar {
+    margin-left: 8px;
+    border-radius: 8px;
     font-weight: 700;
+    transition: background-color 0.2s ease;
 
     &:not(:disabled):hover {
       background-color: var(--dourado-claro);

@@ -10,57 +10,68 @@
       <span>Controle de Gastos</span>
     </h1>
 
-    <p class="descricao">
-      Organize suas receitas e despesas, classifique em categorias e acompanhe o resumo mensal
-      do seu dinheiro.
-    </p>
+    @if (estaLogado()) {
+      <p class="descricao">
+        Olá, <strong>{{ perfil()?.nome }}</strong>! Acesse seu painel para gerenciar categorias,
+        registrar lançamentos e acompanhar seu resumo mensal.
+      </p>
 
-    <ul class="destaques">
-      <li>Receitas e despesas</li>
-      <li>Categorias</li>
-      <li>Resumo mensal</li>
-    </ul>
+      <a mat-flat-button routerLink="/financeiro" class="cta">Acessar painel financeiro</a>
+    } @else {
+      <p class="descricao">
+        Organize suas receitas e despesas, classifique em categorias e acompanhe o resumo mensal
+        do seu dinheiro.
+      </p>
 
-    <a mat-flat-button routerLink="/login" class="cta">Começar agora</a>
+      <ul class="destaques">
+        <li>Receitas e despesas</li>
+        <li>Categorias</li>
+        <li>Resumo mensal</li>
+      </ul>
+
+      <a mat-flat-button routerLink="/login" class="cta">Começar agora</a>
+    }
   </section>
 
-  <section class="exemplo" aria-labelledby="titulo-exemplo">
-    <h2 id="titulo-exemplo">Veja como fica o seu controle</h2>
+  @if (!estaLogado()) {
+    <section class="exemplo" aria-labelledby="titulo-exemplo">
+      <h2 id="titulo-exemplo">Veja como fica o seu controle</h2>
 
-    <ul class="lancamentos">
-      @for (l of lancamentos; track l.descricao) {
-        <li class="lancamento">
-          <div class="info">
-            <strong>{{ l.descricao }}</strong>
-            <span>{{ l.categoria }} · {{ l.data | date: 'dd/MM/yyyy' }}</span>
-          </div>
+      <ul class="lancamentos">
+        @for (l of lancamentos; track l.descricao) {
+          <li class="lancamento">
+            <div class="info">
+              <strong>{{ l.descricao }}</strong>
+              <span>{{ l.categoria }} · {{ l.data | date: 'dd/MM/yyyy' }}</span>
+            </div>
 
-          <span
-            class="valor"
-            [class.receita]="l.tipo === 'RECEITA'"
-            [class.despesa]="l.tipo === 'DESPESA'"
-          >
-            {{ l.tipo === 'RECEITA' ? '+' : '-' }} {{ l.valor | currency: 'BRL' }}
-          </span>
-        </li>
-      }
-    </ul>
+            <span
+              class="valor"
+              [class.receita]="l.tipo === 'RECEITA'"
+              [class.despesa]="l.tipo === 'DESPESA'"
+            >
+              {{ l.tipo === 'RECEITA' ? '+' : '-' }} {{ l.valor | currency: 'BRL' }}
+            </span>
+          </li>
+        }
+      </ul>
 
-    <dl class="resumo">
-      <div>
-        <dt>Receitas</dt>
-        <dd class="receita">{{ totalReceitas | currency: 'BRL' }}</dd>
-      </div>
-      <div>
-        <dt>Despesas</dt>
-        <dd class="despesa">{{ totalDespesas | currency: 'BRL' }}</dd>
-      </div>
-      <div class="saldo">
-        <dt>Saldo do mês</dt>
-        <dd [class.receita]="saldo >= 0" [class.despesa]="saldo < 0">
-          {{ saldo | currency: 'BRL' }}
-        </dd>
-      </div>
-    </dl>
-  </section>
+      <dl class="resumo">
+        <div>
+          <dt>Receitas</dt>
+          <dd class="receita">{{ totalReceitas | currency: 'BRL' }}</dd>
+        </div>
+        <div>
+          <dt>Despesas</dt>
+          <dd class="despesa">{{ totalDespesas | currency: 'BRL' }}</dd>
+        </div>
+        <div class="saldo">
+          <dt>Saldo do mês</dt>
+          <dd [class.receita]="saldo >= 0" [class.despesa]="saldo < 0">
+            {{ saldo | currency: 'BRL' }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  }
 </div>
